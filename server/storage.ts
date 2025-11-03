@@ -1,37 +1,50 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { SpinData, CalibrationData, PredictionResult } from "@shared/schema";
+import { getNumberAtSteps, getNeighbors } from "../client/src/lib/rouletteUtils";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  saveCalibration(userId: string, data: CalibrationData): Promise<void>;
+  getCalibration(userId: string): Promise<CalibrationData | undefined>;
+  clearCalibration(userId: string): Promise<void>;
+  calculatePrediction(
+    startingNumber: number,
+    direction: "left" | "right",
+    averageSteps: number
+  ): Promise<PredictionResult>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private calibrations: Map<string, CalibrationData>;
 
   constructor() {
-    this.users = new Map();
+    this.calibrations = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async saveCalibration(userId: string, data: CalibrationData): Promise<void> {
+    this.calibrations.set(userId, data);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getCalibration(userId: string): Promise<CalibrationData | undefined> {
+    return this.calibrations.get(userId);
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async clearCalibration(userId: string): Promise<void> {
+    this.calibrations.delete(userId);
+  }
+
+  async calculatePrediction(
+    startingNumber: number,
+    direction: "left" | "right",
+    averageSteps: number
+  ): Promise<PredictionResult> {
+    const steps = Math.round(averageSteps);
+    const predictedNumber = getNumberAtSteps(startingNumber, steps, direction);
+    const neighbors = getNeighbors(predictedNumber, 3);
+
+    return {
+      predictedNumber,
+      leftNeighbors: neighbors.left,
+      rightNeighbors: neighbors.right,
+    };
   }
 }
 

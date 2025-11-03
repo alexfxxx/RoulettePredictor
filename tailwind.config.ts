@@ -16,6 +16,11 @@ export default {
         foreground: "hsl(var(--foreground) / <alpha-value>)",
         border: "hsl(var(--border) / <alpha-value>)",
         input: "hsl(var(--input) / <alpha-value>)",
+        roulette: {
+          red: "hsl(0, 84%, 42%)",
+          black: "hsl(240, 5%, 12%)",
+          green: "hsl(142, 76%, 36%)",
+        },
         card: {
           DEFAULT: "hsl(var(--card) / <alpha-value>)",
           foreground: "hsl(var(--card-foreground) / <alpha-value>)",
