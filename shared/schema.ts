@@ -16,13 +16,16 @@ export const spinDataSchema = z.object({
 
 export type SpinData = z.infer<typeof spinDataSchema>;
 
-// Calibration data schema
+// Calibration data schema - allows partial calibration
 export const calibrationDataSchema = z.object({
-  leftSpins: z.array(spinDataSchema).length(5),
-  rightSpins: z.array(spinDataSchema).length(5),
-  averageLeftSteps: z.number(),
-  averageRightSteps: z.number(),
-});
+  leftSpins: z.array(spinDataSchema).min(0).max(5),
+  rightSpins: z.array(spinDataSchema).min(0).max(5),
+  averageLeftSteps: z.number().nullable(),
+  averageRightSteps: z.number().nullable(),
+}).refine(
+  (data) => data.leftSpins.length > 0 || data.rightSpins.length > 0,
+  { message: "At least one direction must have spin data" }
+);
 
 export type CalibrationData = z.infer<typeof calibrationDataSchema>;
 

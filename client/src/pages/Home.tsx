@@ -122,8 +122,12 @@ export default function Home() {
   }, [calibrationData]);
 
   const handleCalibrationComplete = (newLeftSpins: SpinData[], newRightSpins: SpinData[]) => {
-    const avgLeft = newLeftSpins.reduce((sum, spin) => sum + spin.steps, 0) / newLeftSpins.length;
-    const avgRight = newRightSpins.reduce((sum, spin) => sum + spin.steps, 0) / newRightSpins.length;
+    const avgLeft = newLeftSpins.length > 0
+      ? newLeftSpins.reduce((sum, spin) => sum + spin.steps, 0) / newLeftSpins.length
+      : null;
+    const avgRight = newRightSpins.length > 0
+      ? newRightSpins.reduce((sum, spin) => sum + spin.steps, 0) / newRightSpins.length
+      : null;
 
     const data: CalibrationData = {
       leftSpins: newLeftSpins,
@@ -144,7 +148,7 @@ export default function Home() {
   const rightSpins = calibrationData?.rightSpins || [];
   const averageLeftSteps = calibrationData?.averageLeftSteps ?? null;
   const averageRightSteps = calibrationData?.averageRightSteps ?? null;
-  const isCalibrated = leftSpins.length === 5 && rightSpins.length === 5;
+  const isCalibrated = (leftSpins.length > 0 || rightSpins.length > 0) && (averageLeftSteps !== null || averageRightSteps !== null);
 
   if (isLoading) {
     return (
@@ -235,10 +239,10 @@ export default function Home() {
           </TabsContent>
 
           <TabsContent value="predict" className="space-y-6">
-            {isCalibrated && averageLeftSteps !== null && averageRightSteps !== null ? (
+            {isCalibrated ? (
               <PredictionForm
-                averageLeftSteps={averageLeftSteps}
-                averageRightSteps={averageRightSteps}
+                averageLeftSteps={averageLeftSteps ?? 0}
+                averageRightSteps={averageRightSteps ?? 0}
               />
             ) : (
               <div className="text-center py-12 text-muted-foreground">

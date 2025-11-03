@@ -46,17 +46,9 @@ export function CalibrationForm({ onComplete, initialLeftSpins = [], initialRigh
     if (direction === "left" && leftSpins.length < 5) {
       const newLeftSpins = [...leftSpins, spinData];
       setLeftSpins(newLeftSpins);
-      
-      if (newLeftSpins.length === 5 && rightSpins.length === 5) {
-        onComplete(newLeftSpins, rightSpins);
-      }
     } else if (direction === "right" && rightSpins.length < 5) {
       const newRightSpins = [...rightSpins, spinData];
       setRightSpins(newRightSpins);
-      
-      if (leftSpins.length === 5 && newRightSpins.length === 5) {
-        onComplete(leftSpins, newRightSpins);
-      }
     } else {
       toast({
         title: "Direction Full",
@@ -157,14 +149,40 @@ export function CalibrationForm({ onComplete, initialLeftSpins = [], initialRigh
         </Card>
       )}
 
-      {totalSpins === 10 && !isSaving && (
-        <Card className="p-6 bg-primary/5 border-primary/20">
-          <div className="text-center space-y-2">
-            <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
-            <h3 className="text-lg font-medium text-foreground">Calibration Complete!</h3>
-            <p className="text-sm text-muted-foreground">
-              All data collected. Switch to Prediction mode to start using the system.
-            </p>
+      {(leftSpins.length === 5 || rightSpins.length === 5) && !isSaving && (
+        <Card className="p-6">
+          <div className="space-y-4">
+            <div className="text-center">
+              <CheckCircle2 className="h-10 w-10 text-primary mx-auto mb-3" />
+              <h3 className="text-lg font-medium text-foreground mb-2">
+                {totalSpins === 10 ? "Calibration Complete!" : 
+                 leftSpins.length === 5 && rightSpins.length < 5 ? "Left Direction Complete!" : 
+                 "Right Direction Complete!"}
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                {totalSpins === 10 
+                  ? "All data collected. Save to enable prediction mode."
+                  : leftSpins.length === 5 && rightSpins.length < 5 
+                    ? "You can save now or continue with right direction spins."
+                    : "You can save now or both directions are complete."}
+              </p>
+            </div>
+            <Button
+              size="lg"
+              onClick={() => onComplete(leftSpins, rightSpins)}
+              disabled={isSaving}
+              data-testid="button-save-calibration"
+              className="w-full min-h-14 text-base font-medium uppercase hover-elevate active-elevate-2"
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Calibration"
+              )}
+            </Button>
           </div>
         </Card>
       )}
