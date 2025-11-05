@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getNumberColor } from "@/lib/rouletteUtils";
 import { cn } from "@/lib/utils";
+import { RouletteWheelDisplay } from "./RouletteWheelDisplay";
 
 interface PredictionDisplayProps {
   predictedNumber: number;
@@ -42,6 +43,15 @@ export function PredictionDisplay({
       <h3 className="text-lg font-medium text-center mb-6 text-foreground">
         Prediction Results
       </h3>
+
+      {/* Roulette Wheel Visualization */}
+      <div className="mb-8">
+        <RouletteWheelDisplay
+          predictedNumber={predictedNumber}
+          leftNeighbors={leftNeighbors}
+          rightNeighbors={rightNeighbors}
+        />
+      </div>
 
       <div className="space-y-6">
         {/* Predicted Number */}

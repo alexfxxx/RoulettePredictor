@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { NumberSelector } from "./NumberSelector";
-import { DirectionSelector } from "./DirectionSelector";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { calculateSteps } from "@/lib/rouletteUtils";
 import { SpinData } from "@shared/schema";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, RotateCcw, RotateCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 interface CalibrationFormProps {
   onComplete: (leftSpins: SpinData[], rightSpins: SpinData[]) => void;
@@ -26,7 +27,6 @@ export function CalibrationForm({ onComplete, initialLeftSpins = [], initialRigh
   
   const { toast } = useToast();
 
-  const currentDirection = leftSpins.length < 5 ? "left" : "right";
   const totalSpins = leftSpins.length + rightSpins.length;
   const progress = (totalSpins / 10) * 100;
 
@@ -108,34 +108,97 @@ export function CalibrationForm({ onComplete, initialLeftSpins = [], initialRigh
           </Card>
         </div>
 
-        {totalSpins < 10 && (
-          <div className="bg-muted/30 border border-border rounded-md p-4 mb-6">
-            <p className="text-sm font-medium text-foreground">
-              Currently collecting: <span className="text-primary font-bold uppercase">{currentDirection}</span> direction
-            </p>
-          </div>
-        )}
       </Card>
 
       {totalSpins < 10 && (
         <Card className="p-6 space-y-6">
-          <NumberSelector
-            selectedNumber={startingNumber}
-            onSelect={setStartingNumber}
-            label="Dealer Starting Number (Y)"
-          />
+          <div className="space-y-2">
+            <Label htmlFor="starting-number" className="text-sm font-medium">
+              Dealer Starting Number (Y)
+            </Label>
+            <Input
+              id="starting-number"
+              type="number"
+              min="0"
+              max="36"
+              placeholder="Enter 0-36"
+              value={startingNumber ?? ""}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === "") {
+                  setStartingNumber(null);
+                } else {
+                  const num = parseInt(val);
+                  if (num >= 0 && num <= 36) {
+                    setStartingNumber(num);
+                  }
+                }
+              }}
+              data-testid="input-starting-number"
+              className="text-base"
+            />
+          </div>
 
-          <DirectionSelector
-            selectedDirection={direction}
-            onSelect={setDirection}
-            label="Spin Direction"
-          />
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Spin Direction</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant={direction === "left" ? "default" : "outline"}
+                onClick={() => setDirection("left")}
+                disabled={leftSpins.length >= 5}
+                data-testid="button-direction-left"
+                className={cn(
+                  "min-h-12 text-base font-medium hover-elevate active-elevate-2",
+                  direction === "left" && "toggle-elevate toggle-elevated"
+                )}
+              >
+                <RotateCcw className="mr-2 h-5 w-5" />
+                Spin Left
+              </Button>
+              <Button
+                type="button"
+                variant={direction === "right" ? "default" : "outline"}
+                onClick={() => setDirection("right")}
+                disabled={rightSpins.length >= 5}
+                data-testid="button-direction-right"
+                className={cn(
+                  "min-h-12 text-base font-medium hover-elevate active-elevate-2",
+                  direction === "right" && "toggle-elevate toggle-elevated"
+                )}
+              >
+                <RotateCw className="mr-2 h-5 w-5" />
+                Spin Right
+              </Button>
+            </div>
+          </div>
 
-          <NumberSelector
-            selectedNumber={landingNumber}
-            onSelect={setLandingNumber}
-            label="Landing Number (X)"
-          />
+          <div className="space-y-2">
+            <Label htmlFor="landing-number" className="text-sm font-medium">
+              Landing Number (X)
+            </Label>
+            <Input
+              id="landing-number"
+              type="number"
+              min="0"
+              max="36"
+              placeholder="Enter 0-36"
+              value={landingNumber ?? ""}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === "") {
+                  setLandingNumber(null);
+                } else {
+                  const num = parseInt(val);
+                  if (num >= 0 && num <= 36) {
+                    setLandingNumber(num);
+                  }
+                }
+              }}
+              data-testid="input-landing-number"
+              className="text-base"
+            />
+          </div>
 
           <Button
             size="lg"
