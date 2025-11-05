@@ -10,9 +10,19 @@ This application helps users analyze dealer patterns in European roulette by col
 
 ### Core Functionality
 - **Calibration Mode**: Collect 5 spins for each direction (left/right) to establish dealer patterns
+  - Text input for quick number entry (0-36)
+  - Toggle buttons to select spin direction (Left/Right)
+  - Supports partial calibration (can save with just one direction)
 - **Prediction Mode**: Predict landing numbers based on calibration data
+  - Visual roulette wheel display showing predicted number and neighbors
+  - Interactive wheel highlights 7 numbers (predicted + 3 left + 3 right)
+  - Color-coded pockets (red/black/green) with gold ring on predicted number
 - **Step Calculator**: Calculate steps between any two numbers on the wheel
+  - Text input for number entry
+  - Direction toggle to select calculation direction
+  - Shows result for selected direction only
 - **Manual Adjustments**: Fine-tune predictions with +/- step adjustments
+  - Wheel visualization updates in real-time
 - **Reset Functionality**: Clear all calibration data when dealer changes
 
 ### Technical Features
@@ -28,14 +38,13 @@ This application helps users analyze dealer patterns in European roulette by col
 ### Frontend (`client/`)
 - **Pages**: Home page with tabbed navigation (Calibrate, Predict, Calculator)
 - **Components**:
-  - `NumberSelector`: Touch-friendly grid for selecting roulette numbers
-  - `DirectionSelector`: Left/Right spin direction toggle
-  - `CalibrationForm`: Data collection interface with progress tracking
-  - `PredictionForm`: Prediction interface with starting position input
-  - `StepCalculator`: Standalone tool for step calculations
-  - `PredictionDisplay`: Shows predicted number with 3 left/right neighbors
+  - `CalibrationForm`: Data collection with text inputs and direction toggle buttons
+  - `PredictionForm`: Prediction interface with text input for starting position
+  - `StepCalculator`: Standalone calculator with text inputs and direction toggle
+  - `PredictionDisplay`: Shows predicted number with 3 left/right neighbors and wheel visualization
+  - `RouletteWheelDisplay`: SVG-based European roulette wheel with highlighted numbers
   - `ResultsHeader`: Sticky header displaying average steps for each direction
-- **Utils**: Roulette wheel calculations (steps, neighbors, number positions)
+- **Utils**: Roulette wheel calculations (steps, neighbors, number positions, colors)
 
 ### Backend (`server/`)
 - In-memory storage for calibration data
@@ -51,21 +60,30 @@ This application helps users analyze dealer patterns in European roulette by col
 ## User Journey
 
 1. **Initial Calibration** (Calibrate Tab)
-   - User collects 5 left-direction spins
-   - User collects 5 right-direction spins
+   - User types dealer starting number (0-36)
+   - User clicks direction button (Spin Left or Spin Right)
+   - User types landing number (0-36)
+   - User clicks "Add Spin Data"
+   - Repeat 5 times per direction (or partial with just one direction)
    - System calculates average steps for each direction
    - Results displayed in sticky header
+   - User clicks "Save Calibration"
 
 2. **Making Predictions** (Predict Tab)
-   - User selects dealer starting number
-   - User selects spin direction
+   - User types dealer starting number
+   - User selects spin direction (Left/Right buttons)
    - System predicts landing number based on averages
-   - Display shows predicted number + 3 neighbors on each side
+   - Visual wheel displays predicted number + 3 neighbors on each side
+   - Predicted number highlighted with gold ring
+   - Labels show "X = [number]", "Left 3 numbers: [list]", "Right 3 numbers: [list]"
    - User can adjust prediction left/right
+   - Wheel updates in real-time with adjustments
 
 3. **Quick Step Calculation** (Calculator Tab)
-   - User selects starting and landing numbers
-   - System shows step count for both directions
+   - User types starting number
+   - User types landing number  
+   - User selects direction (Spin Left or Spin Right)
+   - System shows step count for selected direction only
 
 4. **Reset/Recalibration**
    - User clicks reset button when dealer changes
@@ -105,6 +123,23 @@ The app stores all calibration data in `localStorage` with the key `roulette-cal
 
 ## Recent Changes
 
+### November 2025 - Visual Wheel & UX Improvements
+- Added **RouletteWheelDisplay**: SVG-based European roulette wheel visualization
+  - Displays all 37 numbers in circular layout
+  - Highlights predicted number with gold ring
+  - Highlights 3 left and 3 right neighbors
+  - Color-coded pockets (red/black/green)
+  - Real-time updates with manual adjustments
+- Replaced NumberSelector grids with **text inputs** for faster number entry
+  - CalibrationForm: Text inputs for starting/landing numbers
+  - StepCalculator: Text inputs for starting/landing numbers
+- Added **direction toggle buttons** (Spin Left/Spin Right) with rotation icons
+  - CalibrationForm: Select direction per spin
+  - StepCalculator: Select direction for calculation
+  - Shows only selected direction's result
+- Improved **partial calibration support**: Can save with just left OR right direction data
+
+### Initial Release
 - Initial MVP implementation (November 2025)
 - Implemented complete calibration workflow
 - Added prediction system with manual adjustments
